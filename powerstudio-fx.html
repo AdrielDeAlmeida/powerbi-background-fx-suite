@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PowerStudio FX — Gerador de Backgrounds Premium</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep:      #050508;
+      --accent:       #8b5cf6;
+      --accent-glow:  rgba(139,92,246,0.35);
+      --text-primary: #f8fafc;
+      --text-secondary:#94a3b8;
+      --text-muted:   #64748b;
+      --border:       rgba(255,255,255,0.09);
+      --glass:        rgba(255,255,255,0.03);
+      --sidebar-w:    370px;
+      --header-h:     72px;
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; outline:none; }
+
+    body {
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: 'Outfit', sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── HEADER ── */
+    header {
+      height: var(--header-h);
+      padding: 0 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(5,5,8,0.92);
+      backdrop-filter: blur(18px);
+      flex-shrink: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .logo span { color: var(--accent); font-style: italic; }
+
+    .ai-wrap {
+      flex: 1;
+      max-width: 580px;
+      position: relative;
+    }
+    .ai-wrap input {
+      width: 100%;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      padding: 12px 122px 12px 20px;
+      border-radius: 999px;
+      color: #fff;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.9rem;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .ai-wrap input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 22px var(--accent-glow);
+    }
+    .ai-wrap input::placeholder { color: var(--text-muted); }
+
+    #genBtn {
+      position: absolute;
+      right: 5px; top: 50%;
+      transform: translateY(-50%);
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 8px 20px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+      font-family: 'Outfit', sans-serif;
+      transition: background 0.25s, transform 0.2s;
+      white-space: nowrap;
+    }
+    #genBtn:hover  { background: #a78bfa; transform: translateY(-50%) scale(1.04); }
+    #genBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .dot { width:8px; height:8px; border-radius:50%; background:#10b981; box-shadow:0 0 6px #10b981; }
+
+    /* ── WORKSPACE ── */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: var(--sidebar-w) 1fr;
+      overflow: hidden;
+    }
+
+    /* ── SIDEBAR ── */
+    aside {
+      background: rgba(10,11,16,0.55);
+      border-right: 1px solid var(--border);
+      padding: 26px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+    aside::-webkit-scrollbar       { width: 4px; }
+    aside::-webkit-scrollbar-thumb { background: var(--border); border-radius:4px; }
+
+    .ctrl-group h3 {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+      font-weight: 700;
+    }
+
+    .ctrl-item { margin-bottom: 22px; }
+    .ctrl-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      margin-bottom: 9px;
+      color: var(--text-secondary);
+    }
+    .ctrl-label .val {
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 4px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 2px;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 15px; height: 15px;
+      background: var(--accent);
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 0 8px var(--accent-glow);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 15px; height: 15px;
+      background: var(--accent);
+      border-radius: 50%;
+      border: 2px solid #fff;
+      cursor: pointer;
+    }
+
+    /* Preset grid */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+    .preset-card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: var(--text-secondary);
+      user-select: none;
+    }
+    .preset-card:hover {
+      background: rgba(255,255,255,0.07);
+      border-color: var(--accent);
+      color: var(--text-primary);
+      transform: translateY(-1px);
+    }
+    .preset-card.active {
+      background: var(--accent-glow);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+    .toggle-row input { accent-color: var(--accent); width:15px; height:15px; cursor:pointer; }
+
+    /* ── PREVIEW ── */
+    .preview-area {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      background: radial-gradient(circle at 50% 50%, rgba(20,20,32,0.45) 0%, transparent 72%);
+      overflow: hidden;
+    }
+
+    .canvas-frame {
+      width: 100%;
+      max-width: 1060px;
+      aspect-ratio: 16/9;
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 40px 80px -20px rgba(0,0,0,0.72), 0 0 60px rgba(139,92,246,0.07);
+    }
+
+    #mainCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ── MOCKUP UI ── */
+    .mockup-ui {
+      position: absolute;
+      inset: 0;
+      padding: 26px;
+      pointer-events: none;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: auto 1fr;
+      gap: 14px;
+      opacity: 0.82;
+      transition: opacity 0.35s;
+    }
+
+    .m-card {
+      background: rgba(0,0,0,0.32);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+    }
+    .m-card.chart-main { grid-column: span 3; }
+    .m-card.side-panel  { grid-row: span 2; }
+
+    .kpi-lbl   { font-size: 0.64rem; color: var(--text-secondary); text-transform:uppercase; font-weight:600; letter-spacing:.5px; }
+    .kpi-val   { font-size: 1.75rem; font-weight:700; color:#fff; line-height:1; margin: 6px 0; }
+    .kpi-trend { font-size: 0.7rem; color:#10b981; }
+
+    .bars { flex:1; display:flex; align-items:flex-end; gap:8px; padding-top:12px; }
+    .bar  { flex:1; background: var(--accent); border-radius:4px 4px 0 0; opacity:.55; }
+
+    /* ── DAX OUTPUT ── */
+    .dax-output {
+      position: absolute;
+      bottom: 22px;
+      right: 22px;
+      width: 390px;
+      z-index: 20;
+    }
+    .dax-box {
+      background: rgba(7,8,13,0.97);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 20px 56px rgba(0,0,0,0.6);
+    }
+    .dax-head {
+      padding: 10px 16px;
+      background: rgba(255,255,255,0.04);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .dax-head .tag  { font-size:0.68rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; }
+    .dax-head .size { font-size:0.68rem; color:var(--accent); font-family:'JetBrains Mono',monospace; }
+
+    #daxContent {
+      display: block;
+      padding: 11px 13px;
+      color: #7dd3fc;
+      font-size: 0.62rem;
+      height: 88px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      font-family: 'JetBrains Mono', monospace;
+      line-height: 1.55;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+    #daxContent::-webkit-scrollbar       { width: 3px; }
+    #daxContent::-webkit-scrollbar-thumb { background: var(--border); }
+
+    #copyBtn {
+      width: 100%;
+      background: var(--accent);
+      border: none;
+      padding: 11px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: background 0.25s;
+      font-family: 'Outfit', sans-serif;
+      letter-spacing: .4px;
+    }
+    #copyBtn:hover   { background: #7c3aed; }
+    #copyBtn.copied  { background: #10b981 !important; }
+
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(14px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    aside         { animation: fadeUp .6s .1s both; }
+    .preview-area { animation: fadeUp .6s .25s both; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">PowerStudio <span>FX</span></div>
+
+  <div class="ai-wrap">
+    <input type="text" id="aiPrompt" placeholder="Descreva sua visão (ex: 'Aurora polar', 'Veludo dourado', 'Cyber azul')…">
+    <button id="genBtn">✦ Gerar</button>
+  </div>
+
+  <div class="status">
+    <div class="dot"></div>
+    Sistema Ativo
+  </div>
+</header>
+
+<div class="workspace">
+
+  <!-- ── SIDEBAR ── -->
+  <aside>
+    <div class="ctrl-group">
+      <h3>Personalização Core</h3>
+
+      <div class="ctrl-item">
+        <div class="ctrl-label"><span>Matiz (Hue)</span><span class="val" id="lblHue">210°</span></div>
+        <input type="range" id="inHue" min="0" max="360" value="210">
+      </div>
+
+      <div class="ctrl-item">
+        <div class="ctrl-label"><span>Intensidade</span><span class="val" id="lblInt">50%</span></div>
+        <input type="range" id="inInt" min="0" max="100" value="50">
+      </div>
+
+      <div class="ctrl-item">
+        <div class="ctrl-label"><span>Velocidade</span><span class="val" id="lblSpd">1.0x</span></div>
+        <input type="range" id="inSpd" min="1" max="100" value="50">
+      </div>
+    </div>
+
+    <div class="ctrl-group">
+      <h3>Estilos</h3>
+      <div class="preset-grid">
+        <div class="preset-card active" data-style="waves">🌊 Organic Waves</div>
+        <div class="preset-card" data-style="mesh">🫧 Mesh Fluid</div>
+        <div class="preset-card" data-style="particles">✦ Particles</div>
+        <div class="preset-card" data-style="geometric">⬡ Luxury Grid</div>
+        <div class="preset-card" data-style="aurora">🌌 Neo Aurora</div>
+        <div class="preset-card" data-style="quantum">⚛ Quantum</div>
+        <div class="preset-card" data-style="liquid">💧 Liquid Gold</div>
+        <div class="preset-card" data-style="crystal">💎 Crystal</div>
+        <div class="preset-card" data-style="cyber">⚡ Cyber Pulse</div>
+        <div class="preset-card" data-style="nebula">🌠 Nebula</div>
+      </div>
+    </div>
+
+    <div class="ctrl-group">
+      <h3>Mockup Power BI</h3>
+      <label class="toggle-row">
+        <input type="checkbox" id="toggleMockup" checked>
+        <span>Exibir interface simulada</span>
+      </label>
+    </div>
+
+    <div class="ctrl-group">
+      <h3>Como usar</h3>
+      <p style="font-size:.76rem;color:var(--text-muted);line-height:1.65;">
+        O DAX gerado contém o <strong style="color:var(--accent)">HTML puro</strong> da animação.<br>
+        Cole a medida no visual <em>HTML Content</em> e associe ao campo HTML. As aspas internas já estão escapadas no padrão DAX (<code style="color:var(--accent)">""</code>).
+      </p>
+    </div>
+  </aside>
+
+  <!-- ── PREVIEW ── -->
+  <section class="preview-area">
+
+    <div class="canvas-frame">
+      <canvas id="mainCanvas"></canvas>
+
+      <!-- Power BI mockup overlay -->
+      <div class="mockup-ui" id="mockupUI">
+        <div class="m-card">
+          <div class="kpi-lbl">Volume de Negócios</div>
+          <div class="kpi-val">R$ 1.8M</div>
+          <div class="kpi-trend">▲ 12.4% vs LY</div>
+        </div>
+        <div class="m-card">
+          <div class="kpi-lbl">Novas Contas</div>
+          <div class="kpi-val">482</div>
+          <div class="kpi-trend">▲ 8.1%</div>
+        </div>
+        <div class="m-card">
+          <div class="kpi-lbl">Churn Rate</div>
+          <div class="kpi-val">1.2%</div>
+          <div class="kpi-trend" style="color:#64748b">▼ Nominal</div>
+        </div>
+        <div class="m-card">
+          <div class="kpi-lbl">Score Médio</div>
+          <div class="kpi-val">9.4</div>
+          <div class="kpi-trend">▲ Excelência</div>
+        </div>
+
+        <div class="m-card chart-main">
+          <div class="kpi-lbl">Evolução Mensal — Performance Consolidada</div>
+          <div class="bars">
+            <div class="bar" style="height:40%"></div>
+            <div class="bar" style="height:62%"></div>
+            <div class="bar" style="height:55%"></div>
+            <div class="bar" style="height:80%"></div>
+            <div class="bar" style="height:95%"></div>
+            <div class="bar" style="height:70%"></div>
+            <div class="bar" style="height:85%"></div>
+            <div class="bar" style="height:63%"></div>
+            <div class="bar" style="height:90%"></div>
+          </div>
+        </div>
+
+        <div class="m-card side-panel">
+          <div class="kpi-lbl">Distribuição Regional</div>
+          <div style="flex:1;display:flex;align-items:center;justify-content:center;margin-top:10px">
+            <div style="width:68px;height:68px;border-radius:50%;border:13px solid var(--accent);opacity:.35"></div>
+          </div>
+          <div style="font-size:.62rem;color:var(--text-muted);text-align:center;margin-top:8px">Setor A: 45%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAX output -->
+    <div class="dax-output">
+      <div class="dax-box">
+        <div class="dax-head">
+          <span class="tag">DAX · HTML Content</span>
+          <span class="size" id="codeSize">—</span>
+        </div>
+        <pre id="daxContent">Aguardando geração…</pre>
+        <button id="copyBtn">COPIAR MEDIDA DAX</button>
+      </div>
+    </div>
+
+  </section>
+</div>
+
+<script>
+// ════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════
+var canvas = document.getElementById('mainCanvas');
+var ctx    = canvas.getContext('2d');
+
+var P = { hue:210, intensity:0.5, speed:0.003, style:'waves', t:0 };
+
+var blobs     = [];
+var particles = [];
+var raf       = null;
+var daxTimer  = null;
+
+// ════════════════════════════════════════
+// RESIZE
+// ════════════════════════════════════════
+function resize() {
+  var frame = canvas.parentElement;
+  canvas.width  = frame.clientWidth;
+  canvas.height = frame.clientHeight;
+  if (P.style === 'mesh' || P.style === 'nebula') initBlobs();
+  if (P.style === 'particles')                    initParticles();
+}
+
+// ════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════
+function initBlobs() {
+  var w = canvas.width, h = canvas.height;
+  blobs = [];
+  for (var i = 0; i < 6; i++) {
+    blobs.push({
+      x:      Math.random() * w,
+      y:      Math.random() * h,
+      vx:     (Math.random() - 0.5) * 1.6,
+      vy:     (Math.random() - 0.5) * 1.6,
+      r:      w * (0.36 + Math.random() * 0.34),
+      hueAdd: i * 22
+    });
+  }
+}
+
+function initParticles() {
+  var w = canvas.width, h = canvas.height;
+  particles = [];
+  for (var i = 0; i < 150; i++) {
+    particles.push({
+      x:  Math.random() * w,
+      y:  Math.random() * h,
+      r:  0.8 + Math.random() * 2.5,
+      vy: 0.18 + Math.random() * 0.65,
+      ox: Math.random() * Math.PI * 2
+    });
+  }
+}
+
+// ════════════════════════════════════════
+// DRAW — each function is self-contained
+// ════════════════════════════════════════
+function drawWaves() {
+  var w = canvas.width, h = canvas.height;
+  ctx.fillStyle = 'hsl(' + P.hue + ',40%,10%)';
+  ctx.fillRect(0, 0, w, h);
+
+  for (var j = 0; j < 5; j++) {
+    var amp  = 55 + j * 38 + P.intensity * 115;
+    var freq = 0.001 + j * 0.00045;
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    for (var x = 0; x <= w; x += 12) {
+      var y = h * (0.62 - j * 0.08)
+            + Math.sin(x * freq + P.t + j * 0.85) * amp
+            + Math.cos(x * 0.0008 - P.t * 1.4) * 28;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    var hue2 = (P.hue + j * 13) % 360;
+    ctx.fillStyle   = 'hsla(' + hue2 + ',75%,' + (18 + j * 9) + '%,0.62)';
+    ctx.fill();
+    ctx.strokeStyle = 'hsla(' + hue2 + ',100%,55%,0.18)';
+    ctx.lineWidth   = 1.5;
+    ctx.stroke();
+  }
+}
+
+function drawMesh() {
+  var w = canvas.width, h = canvas.height;
+  ctx.fillStyle = 'hsl(' + P.hue + ',45%,8%)';
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.globalCompositeOperation = 'lighter';
+  for (var i = 0; i < blobs.length; i++) {
+    var b = blobs[i];
+    b.x += b.vx;
+    b.y += b.vy;
+    if (b.x < -120 || b.x > w + 120) b.vx *= -1;
+    if (b.y < -120 || b.y > h + 120) b.vy *= -1;
+
+    var g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+    var a = 0.17 + P.intensity * 0.22;
+    g.addColorStop(0, 'hsla(' + ((P.hue + b.hueAdd) % 360) + ',100%,62%,' + a + ')');
+    g.addColorStop(1, 'transparent');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  }
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+function drawParticles() {
+  var w = canvas.width, h = canvas.height;
+  // trail fade instead of full clear = better visual
+  ctx.fillStyle = 'rgba(5,5,10,0.22)';
+  ctx.fillRect(0, 0, w, h);
+
+  var useGlow = P.intensity > 0.5;
+  if (useGlow) {
+    ctx.shadowBlur  = 12;
+    ctx.shadowColor = 'hsl(' + P.hue + ',100%,55%)';
+  }
+
+  for (var i = 0; i < particles.length; i++) {
+    var p = particles[i];
+    p.y -= p.vy;
+    p.x += Math.sin(p.ox + P.t * 0.8) * 0.3;
+    if (p.y < -6)  { p.y = h + 6; p.x = Math.random() * w; }
+    if (p.x < 0)    p.x = w;
+    if (p.x > w)    p.x = 0;
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = 'hsla(' + P.hue + ',100%,78%,' + (0.35 + P.intensity * 0.45) + ')';
+    ctx.fill();
+  }
+
+  // reset shadow AFTER the loop
+  if (useGlow) ctx.shadowBlur = 0;
+}
+
+function drawGeometric() {
+  var w = canvas.width, h = canvas.height;
+  ctx.fillStyle = '#08090d';
+  ctx.fillRect(0, 0, w, h);
+
+  var sz = 56;
+  for (var x = 0; x < w + sz; x += sz) {
+    for (var y = 0; y < h + sz; y += sz) {
+      var d  = Math.sqrt((x - w / 2) * (x - w / 2) + (y - h / 2) * (y - h / 2));
+      var op = (Math.sin(P.t + d * 0.006) * 0.5 + 0.5) * P.intensity * 0.5 + 0.04;
+      ctx.globalAlpha  = Math.min(op, 1);
+      ctx.strokeStyle  = 'hsl(' + P.hue + ',100%,65%)';
+      ctx.lineWidth    = 0.9;
+      ctx.strokeRect(x, y, sz, sz);
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  // radial glow from center
+  var cx = w / 2, cy = h / 2;
+  var glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, w * 0.55);
+  glow.addColorStop(0, 'hsla(' + P.hue + ',100%,60%,' + (0.06 + P.intensity * 0.1) + ')');
+  glow.addColorStop(1, 'transparent');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, w, h);
+}
+
+function drawAurora() {
+  var w = canvas.width, h = canvas.height;
+  var bg = ctx.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, 'hsl(' + P.hue + ',55%,6%)');
+  bg.addColorStop(1, '#030306');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  for (var i = 0; i < 4; i++) {
+    var hue2 = (P.hue + i * 38) % 360;
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    for (var x = 0; x <= w; x += 8) {
+      var n = Math.sin(x * 0.0022 + P.t * (1 + i * 0.45)) * 92
+            + Math.sin(x * 0.009  - P.t * 0.6 + i) * 25;
+      ctx.lineTo(x, h * 0.28 + i * 55 + n);
+    }
+    ctx.lineTo(w, h);
+    ctx.closePath();
+
+    var ag = ctx.createLinearGradient(0, 0, 0, h);
+    ag.addColorStop(0,   'hsla(' + hue2 + ',100%,55%,' + (0.06 + P.intensity * 0.1)  + ')');
+    ag.addColorStop(0.5, 'hsla(' + hue2 + ',100%,45%,' + (0.12 + P.intensity * 0.15) + ')');
+    ag.addColorStop(1,   'transparent');
+    ctx.fillStyle = ag;
+    ctx.fill();
+  }
+}
+
+function drawQuantum() {
+  var w = canvas.width, h = canvas.height;
+  // use partial fade for motion trail
+  ctx.fillStyle = 'rgba(5,5,12,0.28)';
+  ctx.fillRect(0, 0, w, h);
+
+  var sp = 44;
+  for (var x = 0; x < w + sp; x += sp) {
+    for (var y = 0; y < h + sp; y += sp) {
+      var n  = Math.sin(x * 0.012 + P.t) * Math.cos(y * 0.012 + P.t * 0.7);
+      var r  = 1.2 + Math.abs(n) * 4;
+      var a  = 0.15 + Math.abs(n) * 0.5 * P.intensity;
+      var hq = (P.hue + n * 40 + 360) % 360;
+      ctx.beginPath();
+      ctx.arc(x + n * 14, y + n * 14, r, 0, Math.PI * 2);
+      ctx.fillStyle = 'hsla(' + hq + ',100%,72%,' + a + ')';
+      ctx.fill();
+    }
+  }
+}
+
+function drawLiquid() {
+  var w = canvas.width, h = canvas.height;
+  ctx.fillStyle = 'hsl(' + P.hue + ',75%,9%)';
+  ctx.fillRect(0, 0, w, h);
+
+  for (var j = 0; j < 4; j++) {
+    var yBase = h * (0.35 + j * 0.18);
+    ctx.beginPath();
+    ctx.moveTo(0, yBase);
+    for (var x = 0; x <= w; x += 14) {
+      var y = yBase
+            + Math.sin(x * 0.0055 + P.t + j * 0.9) * 65 * P.intensity
+            + Math.cos(x * 0.003  - P.t * 0.7 + j) * 20;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(w, h + 10);
+    ctx.lineTo(0,  h + 10);
+    ctx.closePath();
+    ctx.fillStyle = 'hsla(' + ((P.hue + j * 15) % 360) + ',90%,' + (28 + j * 12) + '%,0.48)';
+    ctx.fill();
+  }
+}
+
+function drawCrystal() {
+  var w = canvas.width, h = canvas.height;
+  ctx.fillStyle = '#07070f';
+  ctx.fillRect(0, 0, w, h);
+
+  for (var i = 0; i < 22; i++) {
+    var cx  = (Math.sin(P.t * 0.35 + i * 0.52) * 0.5 + 0.5) * w;
+    var ang = (i / 22) * Math.PI;
+    var len = h * 1.4;
+    var hc  = (P.hue + i * 9) % 360;
+    ctx.strokeStyle = 'hsla(' + hc + ',100%,85%,' + (0.08 + P.intensity * 0.18) + ')';
+    ctx.lineWidth   = 1 + P.intensity;
+    ctx.beginPath();
+    ctx.moveTo(cx, 0);
+    ctx.lineTo(cx + Math.cos(ang) * len, Math.sin(ang) * len);
+    ctx.stroke();
+  }
+
+  // shimmer sweep
+  var sx = ((P.t * 180) % (w + 400)) - 200;
+  var sg = ctx.createLinearGradient(sx, 0, sx + 200, 0);
+  sg.addColorStop(0,   'transparent');
+  sg.addColorStop(0.5, 'rgba(255,255,255,' + (0.04 + P.intensity * 0.06) + ')');
+  sg.addColorStop(1,   'transparent');
+  ctx.fillStyle = sg;
+  ctx.fillRect(0, 0, w, h);
+}
+
+function drawCyber() {
+  var w = canvas.width, h = canvas.height;
+  ctx.fillStyle = '#040507';
+  ctx.fillRect(0, 0, w, h);
+
+  // grid
+  var step = 48;
+  ctx.strokeStyle = 'hsla(' + P.hue + ',100%,60%,0.12)';
+  ctx.lineWidth   = 0.8;
+  for (var x = 0; x < w + step; x += step) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+  }
+  for (var y = 0; y < h + step; y += step) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+  }
+
+  // vertical pulse sweep
+  var px = (P.t * 380) % (w + 500);
+  var pg = ctx.createLinearGradient(px - 320, 0, px, 0);
+  pg.addColorStop(0,   'transparent');
+  pg.addColorStop(0.7, 'hsla(' + P.hue + ',100%,65%,0.22)');
+  pg.addColorStop(1,   'hsla(' + P.hue + ',100%,75%,0.70)');
+  ctx.fillStyle = pg;
+  ctx.fillRect(px - 320, 0, 320, h);
+
+  // bright edge
+  ctx.fillStyle = 'hsla(' + P.hue + ',100%,95%,0.85)';
+  ctx.fillRect(px, 0, 3, h);
+
+  // horizontal cross streaks
+  for (var i = 0; i < 3; i++) {
+    var py2 = ((P.t * 180 + i * 200) % (h + 200));
+    ctx.fillStyle = 'hsla(' + ((P.hue + 60) % 360) + ',100%,70%,0.05)';
+    ctx.fillRect(0, py2 - 55, w, 55);
+  }
+}
+
+function drawNebula() {
+  drawMesh();
+  // star layer on top
+  if (!drawNebula.stars || drawNebula.starsW !== canvas.width) {
+    drawNebula.stars  = [];
+    drawNebula.starsW = canvas.width;
+    for (var i = 0; i < 120; i++) {
+      drawNebula.stars.push({
+        x:  Math.random() * canvas.width,
+        y:  Math.random() * canvas.height,
+        r:  Math.random() * 1.4,
+        ph: Math.random() * Math.PI * 2
+      });
+    }
+  }
+  for (var i = 0; i < drawNebula.stars.length; i++) {
+    var s = drawNebula.stars[i];
+    s.ph += 0.022;
+    var a = 0.3 + 0.55 * Math.abs(Math.sin(s.ph));
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,' + a + ')';
+    ctx.fill();
+  }
+}
+
+// ════════════════════════════════════════
+// MAIN LOOP
+// ════════════════════════════════════════
+function animate() {
+  P.t += P.speed;
+
+  switch (P.style) {
+    case 'waves':     drawWaves();     break;
+    case 'mesh':      drawMesh();      break;
+    case 'particles': drawParticles(); break;
+    case 'geometric': drawGeometric(); break;
+    case 'aurora':    drawAurora();    break;
+    case 'quantum':   drawQuantum();   break;
+    case 'liquid':    drawLiquid();    break;
+    case 'crystal':   drawCrystal();   break;
+    case 'cyber':     drawCyber();     break;
+    case 'nebula':    drawNebula();    break;
+    default:          drawWaves();
+  }
+
+  raf = requestAnimationFrame(animate);
+}
+
+// ════════════════════════════════════════
+// DAX GENERATOR — produces a self-contained HTML encoded in base64
+// ════════════════════════════════════════
+function buildInnerJS() {
+  var h  = Math.round(P.hue);
+  var sp = P.speed.toFixed(5);
+  var it = P.intensity.toFixed(2);
+
+  var codes = {
+    waves:
+      'var t=0;' +
+      '(function loop(){' +
+        't+=' + sp + ';' +
+        'ctx.fillStyle="hsl(' + h + ',40%,10%)";ctx.fillRect(0,0,w,h);' +
+        'for(var j=0;j<5;j++){' +
+          'var amp=55+j*38+' + it + '*115,freq=0.001+j*0.00045;' +
+          'ctx.beginPath();ctx.moveTo(0,h);' +
+          'for(var x=0;x<=w;x+=12){' +
+            'ctx.lineTo(x,h*(0.62-j*0.08)+Math.sin(x*freq+t+j*0.85)*amp+Math.cos(x*0.0008-t*1.4)*28);}' +
+          'ctx.lineTo(w,h);ctx.closePath();' +
+          'ctx.fillStyle="hsla("+(('+h+'+j*13)%360)+",75%,"+(18+j*9)+"%,0.62)";ctx.fill();' +
+          'ctx.strokeStyle="hsla("+(('+h+'+j*13)%360)+",100%,55%,0.18)";ctx.lineWidth=1.5;ctx.stroke();}' +
+        'requestAnimationFrame(loop);' +
+      '})();',
+
+    mesh:
+      'var t=0;' +
+      'var b=[];for(var i=0;i<6;i++)b.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-0.5)*1.6,vy:(Math.random()-0.5)*1.6,r:w*0.4,ha:i*22});' +
+      '(function loop(){' +
+        'ctx.fillStyle="hsl(' + h + ',45%,8%)";ctx.fillRect(0,0,w,h);' +
+        'ctx.globalCompositeOperation="lighter";' +
+        'b.forEach(function(p){' +
+          'p.x+=p.vx;p.y+=p.vy;' +
+          'if(p.x<-120||p.x>w+120)p.vx*=-1;if(p.y<-120||p.y>h+120)p.vy*=-1;' +
+          'var g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);' +
+          'g.addColorStop(0,"hsla("+((' + h + '+p.ha)%360)+",100%,62%,' + (0.17 + parseFloat(it) * 0.22) + ')");' +
+          'g.addColorStop(1,"transparent");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);});' +
+        'ctx.globalCompositeOperation="source-over";' +
+        'requestAnimationFrame(loop);' +
+      '})();',
+
+    particles:
+      'var pts=[];for(var i=0;i<130;i++)pts.push({x:Math.random()*w,y:Math.random()*h,r:0.8+Math.random()*2.5,vy:0.18+Math.random()*0.65,ox:Math.random()*Math.PI*2});' +
+      'var t=0;' +
+      '(function loop(){' +
+        't+=0.04;' +
+        'ctx.fillStyle="rgba(5,5,10,0.22)";ctx.fillRect(0,0,w,h);' +
+        (parseFloat(it) > 0.5 ? 'ctx.shadowBlur=12;ctx.shadowColor="hsl(' + h + ',100%,55%)";' : '') +
+        'pts.forEach(function(p){' +
+          'p.y-=p.vy;p.x+=Math.sin(p.ox+t)*0.3;' +
+          'if(p.y<-6){p.y=h+6;p.x=Math.random()*w;}' +
+          'if(p.x<0)p.x=w;if(p.x>w)p.x=0;' +
+          'ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);' +
+          'ctx.fillStyle="hsla(' + h + ',100%,78%,' + (0.35 + parseFloat(it) * 0.45) + ')";ctx.fill();});' +
+        'ctx.shadowBlur=0;' +
+        'requestAnimationFrame(loop);' +
+      '})();',
+
+    aurora:
+      'var t=0;' +
+      '(function loop(){' +
+        't+=' + sp + ';' +
+        'var bg=ctx.createLinearGradient(0,0,0,h);' +
+        'bg.addColorStop(0,"hsl(' + h + ',55%,6%)");bg.addColorStop(1,"#030306");' +
+        'ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);' +
+        'for(var i=0;i<4;i++){' +
+          'var hue2=(' + h + '+i*38)%360;' +
+          'ctx.beginPath();ctx.moveTo(0,h);' +
+          'for(var x=0;x<=w;x+=8){' +
+            'var n=Math.sin(x*0.0022+t*(1+i*0.45))*92+Math.sin(x*0.009-t*0.6+i)*25;' +
+            'ctx.lineTo(x,h*0.28+i*55+n);}' +
+          'ctx.lineTo(w,h);ctx.closePath();' +
+          'var ag=ctx.createLinearGradient(0,0,0,h);' +
+          'ag.addColorStop(0,"hsla("+hue2+",100%,55%,' + (0.06 + parseFloat(it) * 0.1) + ')");' +
+          'ag.addColorStop(0.5,"hsla("+hue2+",100%,45%,' + (0.12 + parseFloat(it) * 0.15) + ')");' +
+          'ag.addColorStop(1,"transparent");ctx.fillStyle=ag;ctx.fill();}' +
+        'requestAnimationFrame(loop);' +
+      '})();',
+
+    quantum:
+      'var t=0;' +
+      '(function loop(){' +
+        't+=' + sp + ';' +
+        'ctx.fillStyle="rgba(5,5,12,0.28)";ctx.fillRect(0,0,w,h);' +
+        'var sp2=44;' +
+        'for(var x=0;x<w+sp2;x+=sp2){for(var y=0;y<h+sp2;y+=sp2){' +
+          'var n=Math.sin(x*0.012+t)*Math.cos(y*0.012+t*0.7);' +
+          'var r=1.2+Math.abs(n)*4,a=0.15+Math.abs(n)*0.5*' + it + ';' +
+          'var hq=(' + h + '+n*40+360)%360;' +
+          'ctx.beginPath();ctx.arc(x+n*14,y+n*14,r,0,Math.PI*2);' +
+          'ctx.fillStyle="hsla("+hq+",100%,72%,"+a+")";ctx.fill();}}' +
+        'requestAnimationFrame(loop);' +
+      '})();',
+
+    liquid:
+      'var t=0;' +
+      '(function loop(){' +
+        't+=' + sp + ';' +
+        'ctx.fillStyle="hsl(' + h + ',75%,9%)";ctx.fillRect(0,0,w,h);' +
+        'for(var j=0;j<4;j++){' +
+          'var yb=h*(0.35+j*0.18);' +
+          'ctx.beginPath();ctx.moveTo(0,yb);' +
+          'for(var x=0;x<=w;x+=14){' +
+            'ctx.lineTo(x,yb+Math.sin(x*0.0055+t+j*0.9)*65*' + it + '+Math.cos(x*0.003-t*0.7+j)*20);}' +
+          'ctx.lineTo(w,h+10);ctx.lineTo(0,h+10);ctx.closePath();' +
+          'ctx.fillStyle="hsla("+((' + h + '+j*15)%360)+",90%,"+(28+j*12)+"%,0.48)";ctx.fill();}' +
+        'requestAnimationFrame(loop);' +
+      '})();',
+
+    crystal:
+      'var t=0;' +
+      '(function loop(){' +
+        't+=' + sp + ';' +
+        'ctx.fillStyle="#07070f";ctx.fillRect(0,0,w,h);' +
+        'for(var i=0;i<22;i++){' +
+          'var cx=(Math.sin(t*0.35+i*0.52)*0.5+0.5)*w;' +
+          'var ang=(i/22)*Math.PI,len=h*1.4;' +
+          'var hc=(' + h + '+i*9)%360;' +
+          'ctx.strokeStyle="hsla("+hc+",100%,85%,' + (0.08 + parseFloat(it) * 0.18) + ')";' +
+          'ctx.lineWidth=' + (1 + parseFloat(it)).toFixed(2) + ';' +
+          'ctx.beginPath();ctx.moveTo(cx,0);ctx.lineTo(cx+Math.cos(ang)*len,Math.sin(ang)*len);ctx.stroke();}' +
+        'var sx=((t*180)%(w+400))-200;' +
+        'var sg=ctx.createLinearGradient(sx,0,sx+200,0);' +
+        'sg.addColorStop(0,"transparent");' +
+        'sg.addColorStop(0.5,"rgba(255,255,255,' + (0.04 + parseFloat(it) * 0.06) + ')");' +
+        'sg.addColorStop(1,"transparent");ctx.fillStyle=sg;ctx.fillRect(0,0,w,h);' +
+        'requestAnimationFrame(loop);' +
+      '})();',
+
+    cyber:
+      'var t=0;' +
+      '(function loop(){' +
+        't+=' + sp + ';' +
+        'ctx.fillStyle="#040507";ctx.fillRect(0,0,w,h);' +
+        'ctx.strokeStyle="hsla(' + h + ',100%,60%,0.12)";ctx.lineWidth=0.8;' +
+        'var st=48;' +
+        'for(var x=0;x<w+st;x+=st){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}' +
+        'for(var y=0;y<h+st;y+=st){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}' +
+        'var px=(t*380)%(w+500);' +
+        'var pg=ctx.createLinearGradient(px-320,0,px,0);' +
+        'pg.addColorStop(0,"transparent");' +
+        'pg.addColorStop(0.7,"hsla(' + h + ',100%,65%,0.22)");' +
+        'pg.addColorStop(1,"hsla(' + h + ',100%,75%,0.70)");' +
+        'ctx.fillStyle=pg;ctx.fillRect(px-320,0,320,h);' +
+        'ctx.fillStyle="hsla(' + h + ',100%,95%,0.85)";ctx.fillRect(px,0,3,h);' +
+        'requestAnimationFrame(loop);' +
+      '})();',
+
+    nebula:
+      'var t=0;' +
+      'var b=[];for(var i=0;i<6;i++)b.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-0.5)*1.2,vy:(Math.random()-0.5)*1.2,r:w*0.42,ha:i*22});' +
+      'var stars=[];for(var i=0;i<120;i++)stars.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.4,ph:Math.random()*Math.PI*2});' +
+      '(function loop(){' +
+        'ctx.fillStyle="hsl(' + h + ',45%,6%)";ctx.fillRect(0,0,w,h);' +
+        'ctx.globalCompositeOperation="lighter";' +
+        'b.forEach(function(p){' +
+          'p.x+=p.vx;p.y+=p.vy;if(p.x<-120||p.x>w+120)p.vx*=-1;if(p.y<-120||p.y>h+120)p.vy*=-1;' +
+          'var g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);' +
+          'g.addColorStop(0,"hsla("+((' + h + '+p.ha)%360)+",100%,55%,0.18)");' +
+          'g.addColorStop(1,"transparent");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);});' +
+        'ctx.globalCompositeOperation="source-over";' +
+        'stars.forEach(function(s){' +
+          's.ph+=0.022;var a=0.3+0.55*Math.abs(Math.sin(s.ph));' +
+          'ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);' +
+          'ctx.fillStyle="rgba(255,255,255,"+a+")";ctx.fill();});' +
+        'requestAnimationFrame(loop);' +
+      '})();'
+  };
+
+  return codes[P.style] || codes.waves;
+}
+
+function buildHTML() {
+  var js = buildInnerJS();
+  return '<!DOCTYPE html>' +
+    '<html><head>' +
+    '<meta charset="UTF-8">' +
+    '<style>*{margin:0;padding:0}body,html{width:100%;height:100%;overflow:hidden;background:#000}' +
+    'canvas{display:block;width:100%;height:100%}</style>' +
+    '</head><body>' +
+    '<canvas id="c"></canvas>' +
+    '<script>' +
+      'var c=document.getElementById("c"),ctx=c.getContext("2d"),w,h;' +
+      'function r(){' +
+        'var dpr=window.devicePixelRatio||1;' +
+        'w=document.body.clientWidth||window.innerWidth||400;' +
+        'h=document.body.clientHeight||window.innerHeight||300;' +
+        'if(w<10)w=400;if(h<10)h=300;' +
+        'c.width=w*dpr;c.height=h*dpr;' +
+        'ctx.setTransform(dpr,0,0,dpr,0,0);' +
+      '}' +
+      'if(typeof ResizeObserver!=="undefined"){new ResizeObserver(r).observe(document.body);}' +
+      'else{window.onresize=r;}' +
+      'r();' +
+      js +
+    '<\/script>' +
+    '</body></html>';
+}
+
+function generateDAX() {
+  try {
+    var html = buildHTML();
+
+    // Power BI HTML Content visual requires the raw HTML string inside quotes.
+    // Escape only the double-quote character so the DAX string stays valid.
+    var escaped = html.replace(/"/g, '""');
+    var dax = 'Background FX = "' + escaped + '"';
+
+    document.getElementById('daxContent').textContent = dax;
+    document.getElementById('codeSize').textContent   = (dax.length / 1024).toFixed(1) + ' KB';
+  } catch (e) {
+    document.getElementById('daxContent').textContent = '// Erro ao gerar DAX: ' + e.message;
+    console.error('DAX error:', e);
+  }
+}
+
+// Debounce — avoid rebuilding on every slider tick
+function scheduleDAX() {
+  clearTimeout(daxTimer);
+  daxTimer = setTimeout(generateDAX, 550);
+}
+
+// ════════════════════════════════════════
+// CONTROLS
+// ════════════════════════════════════════
+function setupControls() {
+  document.getElementById('inHue').addEventListener('input', function(e) {
+    P.hue = +e.target.value;
+    document.getElementById('lblHue').textContent = e.target.value + '°';
+    scheduleDAX();
+  });
+
+  document.getElementById('inInt').addEventListener('input', function(e) {
+    P.intensity = e.target.value / 100;
+    document.getElementById('lblInt').textContent = e.target.value + '%';
+    scheduleDAX();
+  });
+
+  document.getElementById('inSpd').addEventListener('input', function(e) {
+    P.speed = (e.target.value / 100) * 0.009;
+    document.getElementById('lblSpd').textContent = (+e.target.value / 50).toFixed(1) + 'x';
+    scheduleDAX();
+  });
+
+  document.getElementById('toggleMockup').addEventListener('change', function(e) {
+    document.getElementById('mockupUI').style.opacity = e.target.checked ? '0.82' : '0';
+  });
+
+  document.getElementById('genBtn').addEventListener('click', processAI);
+  document.getElementById('aiPrompt').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') processAI();
+  });
+
+  document.getElementById('copyBtn').addEventListener('click', function() {
+    var text = document.getElementById('daxContent').textContent;
+    if (!text || text.indexOf('Aguardando') === 0 || text.indexOf('//') === 0) return;
+
+    navigator.clipboard.writeText(text).then(function() {
+      var btn = document.getElementById('copyBtn');
+      btn.textContent = '✓ COPIADO COM SUCESSO!';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'COPIAR MEDIDA DAX';
+        btn.classList.remove('copied');
+      }, 2200);
+    }).catch(function() {
+      // Fallback for older browsers
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    });
+  });
+}
+
+function setupPresets() {
+  document.querySelectorAll('.preset-card').forEach(function(card) {
+    card.addEventListener('click', function() {
+      document.querySelector('.preset-card.active').classList.remove('active');
+      card.classList.add('active');
+      applyStyle(card.dataset.style);
+    });
+  });
+}
+
+function applyStyle(style) {
+  P.style = style;
+
+  // reset cached nebula stars on change
+  if (typeof drawNebula !== 'undefined') drawNebula.stars = null;
+
+  if (style === 'mesh' || style === 'nebula') initBlobs();
+  if (style === 'particles')                  initParticles();
+
+  // smart hue defaults per style
+  var hueMap = {
+    aurora:   150,
+    waves:    210,
+    nebula:   280,
+    liquid:   40,
+    cyber:    195,
+    crystal:  220,
+    geometric:50,
+    quantum:  170
+  };
+  if (hueMap[style] !== undefined) {
+    P.hue = hueMap[style];
+    document.getElementById('inHue').value = P.hue;
+    document.getElementById('lblHue').textContent = P.hue + '°';
+  }
+
+  // update active card
+  var target = document.querySelector('[data-style="' + style + '"]');
+  if (target) {
+    document.querySelectorAll('.preset-card').forEach(function(c) { c.classList.remove('active'); });
+    target.classList.add('active');
+  }
+
+  scheduleDAX();
+}
+
+// ════════════════════════════════════════
+// AI PROMPT
+// ════════════════════════════════════════
+function processAI() {
+  var prompt = document.getElementById('aiPrompt').value.trim().toLowerCase();
+  if (!prompt) return;
+
+  var btn = document.getElementById('genBtn');
+  btn.textContent = '⏳ Pensando…';
+  btn.disabled = true;
+
+  setTimeout(function() {
+    var rules = [
+      { keys: ['verde','floresta','nature','aurora','borealis'],        style:'aurora',    hue:140 },
+      { keys: ['vermelho','red','fogo','fire','danger','mars'],          style:'liquid',    hue:0   },
+      { keys: ['roxo','purple','violeta','galaxia','nebula','cosmos'],   style:'nebula',    hue:280 },
+      { keys: ['dourado','gold','luxury','premium','veludo'],            style:'geometric', hue:45  },
+      { keys: ['azul','blue','ocean','mar','cyber','tech','neon'],       style:'cyber',     hue:200 },
+      { keys: ['crystal','cristal','glass','ice','gelo','shimmer'],      style:'crystal',   hue:215 },
+      { keys: ['particle','particula','stars','estrelas','space','cosmos'], style:'particles',hue:250 },
+      { keys: ['onda','wave','agua','liquid','fluido','flow'],            style:'waves',     hue:200 },
+      { keys: ['quantum','field','matrix','grade','pontos'],             style:'quantum',   hue:165 },
+    ];
+
+    var matched = false;
+    for (var i = 0; i < rules.length; i++) {
+      var rule = rules[i];
+      for (var j = 0; j < rule.keys.length; j++) {
+        if (prompt.indexOf(rule.keys[j]) !== -1) {
+          applyStyle(rule.style);
+          P.hue = rule.hue;
+          document.getElementById('inHue').value = P.hue;
+          document.getElementById('lblHue').textContent = P.hue + '°';
+          matched = true;
+          break;
+        }
+      }
+      if (matched) break;
+    }
+
+    if (!matched) {
+      var choices = ['mesh','aurora','quantum','crystal','nebula','liquid'];
+      applyStyle(choices[Math.floor(Math.random() * choices.length)]);
+      P.hue = Math.floor(Math.random() * 360);
+      document.getElementById('inHue').value = P.hue;
+      document.getElementById('lblHue').textContent = P.hue + '°';
+    }
+
+    btn.textContent = '✦ Gerar';
+    btn.disabled = false;
+    scheduleDAX();
+  }, 650);
+}
+
+// ════════════════════════════════════════
+// BOOT
+// ════════════════════════════════════════
+function init() {
+  resize();
+  window.addEventListener('resize', function() {
+    resize();
+    scheduleDAX();
+  });
+  setupControls();
+  setupPresets();
+  applyStyle('waves');
+  animate();
+  setTimeout(generateDAX, 900); // first DAX after first frame renders
+}
+
+init();
+</script>
+</body>
+</html>

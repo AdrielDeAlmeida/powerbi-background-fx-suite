@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Power BI · Background FX Builder</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg: #080b14;
+    --panel: #0d1220;
+    --card: #111827;
+    --border: #1e2d45;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --accent3: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --success: #10b981;
+    --glow: rgba(0,212,255,0.15);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    padding: 18px 32px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: rgba(13,18,32,0.95);
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--accent); }
+  .badge {
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .header-right {
+    margin-left: auto;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .step-indicator {
+    display: flex;
+    gap: 6px;
+  }
+  .step-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: all 0.3s;
+  }
+  .step-dot.active { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+
+  /* LAYOUT */
+  .app {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    height: calc(100vh - 61px);
+  }
+
+  /* LEFT PANEL */
+  .config-panel {
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    background: var(--panel);
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .section {
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .section-header {
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.2s;
+  }
+  .section-header:hover { background: rgba(255,255,255,0.03); }
+
+  .section-num {
+    width: 24px; height: 24px;
+    border-radius: 6px;
+    background: var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+  .section-num.done { background: var(--success); color: #000; }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    flex: 1;
+  }
+
+  .section-arrow {
+    font-size: 10px;
+    color: var(--muted);
+    transition: transform 0.3s;
+  }
+  .section.open .section-arrow { transform: rotate(180deg); }
+
+  .section-body {
+    padding: 0 20px 20px;
+    display: none;
+  }
+  .section.open .section-body { display: block; }
+
+  /* OPTION GROUPS */
+  .opt-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+    margin: 14px 0 8px;
+    font-weight: 700;
+  }
+
+  /* CHIP SELECTOR */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chip {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: transparent;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .chip.selected {
+    border-color: var(--accent);
+    background: var(--glow);
+    color: var(--accent);
+    box-shadow: 0 0 12px rgba(0,212,255,0.2);
+  }
+  .chip.multi.selected {
+    border-color: var(--accent2);
+    background: rgba(124,58,237,0.15);
+    color: #a78bfa;
+    box-shadow: 0 0 12px rgba(124,58,237,0.2);
+  }
+
+  /* SHAPE CHIPS */
+  .shape-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .shape-chip {
+    aspect-ratio: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: transparent;
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 8px;
+  }
+  .shape-chip:hover { border-color: var(--accent); }
+  .shape-chip.selected { border-color: var(--accent); background: var(--glow); color: var(--accent); }
+  .shape-icon {
+    width: 32px; height: 32px;
+    background: var(--muted);
+    transition: background 0.2s;
+  }
+  .shape-chip.selected .shape-icon { background: var(--accent); }
+  .shape-chip:hover .shape-icon { background: var(--accent); }
+
+  .s-square { border-radius: 4px; }
+  .s-rect { width: 40px !important; height: 24px !important; border-radius: 4px; }
+  .s-rectv { width: 24px !important; height: 40px !important; border-radius: 4px; }
+  .s-circle { border-radius: 50%; }
+  .s-oval { border-radius: 50%; width: 40px !important; height: 26px !important; }
+  .s-pill { border-radius: 999px; width: 44px !important; height: 22px !important; }
+  .s-roundsq { border-radius: 10px; }
+  .s-roundrect { border-radius: 10px; width: 42px !important; height: 26px !important; }
+  .s-hex {
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    border-radius: 0 !important;
+  }
+  .s-diamond {
+    transform: rotate(45deg);
+    border-radius: 4px;
+    width: 26px !important; height: 26px !important;
+  }
+  .s-star {
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    border-radius: 0 !important;
+  }
+  .s-triangle {
+    clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+    border-radius: 0 !important;
+    width: 36px !important; height: 32px !important;
+  }
+
+  /* COLOR PICKERS */
+  .color-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .color-preview {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    border: 2px solid var(--border);
+    cursor: pointer;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .color-preview input[type=color] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+  .color-label { font-size: 12px; font-weight: 600; flex: 1; }
+  .color-hex {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 8px;
+    width: 80px;
+  }
+
+  /* PALETTE PRESETS */
+  .palettes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .palette-btn {
+    display: flex;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 60px;
+    height: 28px;
+  }
+  .palette-btn:hover { border-color: var(--accent); transform: scale(1.05); }
+  .palette-btn.selected { border-color: var(--accent); box-shadow: 0 0 10px var(--glow); }
+  .palette-swatch { flex: 1; height: 100%; }
+
+  /* RANGE SLIDER */
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .slider-row label { font-size: 12px; font-weight: 600; width: 120px; flex-shrink: 0; }
+  input[type=range] {
+    flex: 1;
+    accent-color: var(--accent);
+    height: 4px;
+  }
+  .slider-val {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    width: 36px;
+    text-align: right;
+  }
+
+  /* SIZE INPUTS */
+  .size-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .size-input-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .size-input-wrap label { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .size-input-wrap input {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .size-input-wrap input:focus { border-color: var(--accent); }
+
+  /* TEXT INPUT */
+  .text-input {
+    width: 100%;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 6px;
+  }
+  .text-input:focus { border-color: var(--accent); }
+
+  /* FONT SIZE SELECT */
+  select.sel-input {
+    width: 100%;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    outline: none;
+    cursor: pointer;
+    margin-bottom: 6px;
+    appearance: none;
+  }
+
+  /* RIGHT PANEL */
+  .preview-panel {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    background: var(--bg);
+    overflow: hidden;
+  }
+
+  .preview-area {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .preview-grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(30,45,69,0.3) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(30,45,69,0.3) 1px, transparent 1px);
+    background-size: 30px 30px;
+  }
+
+  .preview-wrapper {
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 0 60px rgba(0,0,0,0.8), 0 0 120px rgba(0,212,255,0.05);
+  }
+
+  #preview-frame {
+    display: block;
+    border: none;
+    overflow: hidden;
+  }
+
+  .preview-label {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px;
+    color: var(--muted);
+    background: rgba(8,11,20,0.8);
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  /* DAX OUTPUT */
+  .dax-panel {
+    border-top: 1px solid var(--border);
+    background: var(--panel);
+    padding: 16px 20px;
+    max-height: 220px;
+  }
+
+  .dax-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .dax-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--accent);
+  }
+  .dax-badges {
+    display: flex;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .dax-badge {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .dax-badge.pbi { background: rgba(245,158,11,0.2); color: var(--accent3); border: 1px solid rgba(245,158,11,0.3); }
+  .dax-badge.html { background: rgba(0,212,255,0.1); color: var(--accent); border: 1px solid rgba(0,212,255,0.2); }
+
+  .copy-btn {
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: #000;
+    border: none;
+    padding: 7px 18px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .copy-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+  .copy-btn.copied { background: var(--success); color: #000; }
+
+  .dax-code {
+    font-family: 'Space Mono', monospace;
+    font-size: 10.5px;
+    line-height: 1.6;
+    color: #94a3b8;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    overflow: auto;
+    max-height: 140px;
+    white-space: pre;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  .dax-kw { color: #7c3aed; }
+  .dax-str { color: #10b981; }
+  .dax-tag { color: #f59e0b; }
+  .dax-comment { color: var(--muted); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+  /* TOGGLE */
+  .toggle-wrap {
+    display: flex;
+    gap: 4px;
+    background: var(--card);
+    border-radius: 10px;
+    padding: 3px;
+    border: 1px solid var(--border);
+    margin-bottom: 10px;
+  }
+  .toggle-opt {
+    flex: 1;
+    padding: 7px;
+    text-align: center;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.2s;
+    color: var(--muted);
+  }
+  .toggle-opt.active {
+    background: var(--glow);
+    color: var(--accent);
+    border: 1px solid rgba(0,212,255,0.3);
+  }
+
+  /* VAR POSITION GRID */
+  .pos-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 4px;
+    width: 120px;
+    height: 90px;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 6px;
+    margin: 8px 0;
+  }
+  .pos-cell {
+    border-radius: 4px;
+    border: 1.5px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 7px;
+    color: transparent;
+  }
+  .pos-cell:hover { border-color: var(--accent); background: var(--glow); }
+  .pos-cell.selected {
+    border-color: var(--accent);
+    background: var(--glow);
+    color: var(--accent);
+  }
+  .pos-cell.center { grid-column: 2; grid-row: 2; }
+
+  /* BORDER CONFIG */
+  .border-row {
+    display: grid;
+    grid-template-columns: 1fr 80px;
+    gap: 8px;
+    align-items: end;
+    margin-bottom: 8px;
+  }
+
+  /* RESET BTN */
+  .reset-btn {
+    width: 100%;
+    margin-top: 12px;
+    background: transparent;
+    border: 1.5px solid rgba(239,68,68,0.4);
+    color: #ef4444;
+    padding: 9px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .reset-btn:hover { background: rgba(239,68,68,0.1); }
+
+  /* TOOLTIP */
+  .info { font-size: 10px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+
+  /* SECTION DONE CHECKMARK */
+  .check { color: var(--success); font-size: 12px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Power<span>BI</span> · FX Builder</div>
+  <div class="badge">Beta</div>
+  <div class="header-right">
+    <div class="step-indicator" id="stepDots"></div>
+  </div>
+</header>
+
+<div class="app">
+  <!-- LEFT: CONFIG PANEL -->
+  <div class="config-panel" id="configPanel">
+
+    <!-- SECTION 1: FORMATO -->
+    <div class="section open" data-section="1">
+      <div class="section-header" onclick="toggleSection(this)">
+        <div class="section-num" id="num1">1</div>
+        <div class="section-title">📐 Formato do Card</div>
+        <div class="section-arrow">▼</div>
+      </div>
+      <div class="section-body">
+        <div class="opt-label">Escolha a forma</div>
+        <div class="shape-chips" id="shapeChips">
+          <div class="shape-chip selected" data-shape="square" onclick="selectShape(this)">
+            <div class="shape-icon s-square"></div>Quadrado
+          </div>
+          <div class="shape-chip" data-shape="rect" onclick="selectShape(this)">
+            <div class="shape-icon s-rect"></div>Retângulo H
+          </div>
+          <div class="shape-chip" data-shape="rectv" onclick="selectShape(this)">
+            <div class="shape-icon s-rectv"></div>Retângulo V
+          </div>
+          <div class="shape-chip" data-shape="circle" onclick="selectShape(this)">
+            <div class="shape-icon s-circle"></div>Círculo
+          </div>
+          <div class="shape-chip" data-shape="oval" onclick="selectShape(this)">
+            <div class="shape-icon s-oval"></div>Oval
+          </div>
+          <div class="shape-chip" data-shape="pill" onclick="selectShape(this)">
+            <div class="shape-icon s-pill"></div>Pílula
+          </div>
+          <div class="shape-chip" data-shape="roundsq" onclick="selectShape(this)">
+            <div class="shape-icon s-roundsq"></div>Sq Round
+          </div>
+          <div class="shape-chip" data-shape="roundrect" onclick="selectShape(this)">
+            <div class="shape-icon s-roundrect"></div>Rect Round
+          </div>
+          <div class="shape-chip" data-shape="hex" onclick="selectShape(this)">
+            <div class="shape-icon s-hex"></div>Hexágono
+          </div>
+          <div class="shape-chip" data-shape="diamond" onclick="selectShape(this)">
+            <div class="shape-icon s-diamond"></div>Diamante
+          </div>
+          <div class="shape-chip" data-shape="star" onclick="selectShape(this)">
+            <div class="shape-icon s-star"></div>Estrela
+          </div>
+          <div class="shape-chip" data-shape="triangle" onclick="selectShape(this)">
+            <div class="shape-icon s-triangle"></div>Triângulo
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2: TAMANHO -->
+    <div class="section open" data-section="2">
+      <div class="section-header" onclick="toggleSection(this)">
+        <div class="section-num" id="num2">2</div>
+        <div class="section-title">📏 Tamanho</div>
+        <div class="section-arrow">▼</div>
+      </div>
+      <div class="section-body">
+        <div class="toggle-wrap">
+          <div class="toggle-opt active" id="tog-responsive" onclick="setSizeMode('responsive')">Responsivo</div>
+          <div class="toggle-opt" id="tog-fixed" onclick="setSizeMode('fixed')">Fixo (px)</div>
+        </div>
+        <div id="sizePresetsWrap" style="display:none">
+          <div class="opt-label">Presets rápidos</div>
+          <div class="chips">
+            <div class="chip" onclick="setPreset(300,200)">300×200</div>
+            <div class="chip" onclick="setPreset(400,300)">400×300</div>
+            <div class="chip" onclick="setPreset(600,400)">600×400</div>
+            <div class="chip" onclick="setPreset(800,500)">800×500</div>
+            <div class="chip" onclick="setPreset(1200,628)">1200×628</div>
+          </div>
+          <div class="size-inputs">
+            <div class="size-input-wrap">
+              <label>Largura (px)</label>
+              <input type="number" id="inpW" value="400" min="100" max="2000" oninput="updatePreview()">
+            </div>
+            <div class="size-input-wrap">
+              <label>Altura (px)</label>
+              <input type="number" id="inpH" value="300" min="100" max="2000" oninput="updatePreview()">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3: COR -->
+    <div class="section open" data-section="3">
+      <div class="section-header" onclick="toggleSection(this)">
+        <div class="section-num" id="num3">3</div>
+        <div class="section-title">🎨 Cores</div>
+        <div class="section-arrow">▼</div>
+      </div>
+      <div class="section-body">
+        <div class="opt-label">Paletas prontas</div>
+        <div class="palettes" id="paletteBtns"></div>
+
+        <div class="opt-label" style="margin-top:14px">Cores personalizadas</div>
+        <div class="color-row">
+          <div class="color-preview" id="cp1" style="background:#0ea5e9">
+            <input type="color" value="#0ea5e9" oninput="setColor('primary',this.value); document.getElementById('cp1').style.background=this.value; document.getElementById('hexPrimary').value=this.value">
+          </div>
+          <div class="color-label">Principal</div>
+          <input class="color-hex" id="hexPrimary" value="#0ea5e9" oninput="setColor('primary',this.value)">
+        </div>
+        <div class="color-row">
+          <div class="color-preview" id="cp2" style="background:#7c3aed">
+            <input type="color" value="#7c3aed" oninput="setColor('secondary',this.value); document.getElementById('cp2').style.background=this.value; document.getElementById('hexSecondary').value=this.value">
+          </div>
+          <div class="color-label">Secundária</div>
+          <input class="color-hex" id="hexSecondary" value="#7c3aed" oninput="setColor('secondary',this.value)">
+        </div>
+        <div class="color-row">
+          <div class="color-preview" id="cp3" style="background:#f59e0b">
+            <input type="color" value="#f59e0b" oninput="setColor('accent',this.value); document.getElementById('cp3').style.background=this.value; document.getElementById('hexAccent').value=this.value">
+          </div>
+          <div class="color-label">Destaque</div>
+          <input class="color-hex" id="hexAccent" value="#f59e0b" oninput="setColor('accent',this.value)">
+        </div>
+
+        <div class="opt-label">Opacidade do fundo</div>
+        <div class="slider-row">
+          <label>Opacidade</label>
+          <input type="range" min="0" max="100" value="100" oninput="cfg.opacity=this.value; document.getElementById('valOpacity').textContent=this.value+'%'; updatePreview()" id="slOpacity">
+          <div class="slider-val" id="valOpacity">100%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 4: ESTILO DE FUNDO -->
+    <div class="section open" data-section="4">
+      <div class="section-header" onclick="toggleSection(this)">
+        <div class="section-num" id="num4">4</div>
+        <div class="section-title">🖌️ Estilo de Fundo</div>
+        <div class="section-arrow">▼</div>
+      </div>
+      <div class="section-body">
+        <div class="opt-label">Tipo de preenchimento</div>
+        <div class="chips" id="fillChips">
+          <div class="chip selected" data-fill="solid" onclick="selectFill(this)">Sólido</div>
+          <div class="chip" data-fill="gradient-linear" onclick="selectFill(this)">Gradiente Linear</div>
+          <div class="chip" data-fill="gradient-radial" onclick="selectFill(this)">Gradiente Radial</div>
+          <div class="chip" data-fill="gradient-angular" onclick="selectFill(this)">Gradiente Angular</div>
+          <div class="chip" data-fill="gradient-mesh" onclick="selectFill(this)">Mesh Gradient</div>
+          <div class="chip" data-fill="noise" onclick="selectFill(this)">Ruído/Textura</div>
+          <div class="chip" data-fill="glass" onclick="selectFill(this)">Glassmorphism</div>
+          <div class="chip" data-fill="dark" onclick="selectFill(this)">Dark Mode</div>
+          <div class="chip" data-fill="transparent" onclick="selectFill(this)">Transparente</div>
+        </div>
+
+        <div class="opt-label">Direção do gradiente (se aplicável)</div>
+        <div class="chips" id="gradDirChips">
+          <div class="chip selected" data-dir="to right" onclick="selectGradDir(this)">→ Direita</div>
+          <div class="chip" data-dir="to bottom" onclick="selectGradDir(this)">↓ Baixo</div>
+          <div class="chip" data-dir="135deg" onclick="selectGradDir(this)">↘ Diagonal</div>
+          <div class="chip" data-dir="to top right" onclick="selectGradDir(this)">↗ Canto</div>
+          <div class="chip" data-dir="circle" onclick="selectGradDir(this)">⊙ Centro</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 5: EFEITOS -->
+    <div class="section open" data-section="5">
+      <div class="section-header" onclick="toggleSection(this)">
+        <div class="section-num" id="num5">5</div>
+        <div class="section-title">✨ Efeitos Animados</div>
+        <div class="section-arrow">▼</div>
+      </div>
+      <div class="section-body">
+        <div class="info">Selecione um ou mais efeitos para combinar</div>
+
+        <div class="opt-label">Partículas</div>
+        <div class="chips">
+          <div class="chip multi" data-effect="particles" onclick="toggleEffect(this)">Partículas Flutuantes</div>
+          <div class="chip multi" data-effect="stars" onclick="toggleEffect(this)">Campo de Estrelas</div>
+          <div class="chip multi" data-effect="confetti" onclick="toggleEffect(this)">Confetti</div>
+          <div class="chip multi" data-effect="bubbles" onclick="toggleEffect(this)">Bolhas</div>
+          <div class="chip multi" data-effect="fireflies" onclick="toggleEffect(this)">Vagalumes</div>
+        </div>
+
+        <div class="opt-label">Clima & Natureza</div>
+        <div class="chips">
+          <div class="chip multi" data-effect="rain" onclick="toggleEffect(this)">Chuva</div>
+          <div class="chip multi" data-effect="snow" onclick="toggleEffect(this)">Neve</div>
+          <div class="chip multi" data-effect="fog" onclick="toggleEffect(this)">Névoa</div>
+          <div class="chip multi" data-effect="aurora" onclick="toggleEffect(this)">Aurora Boreal</div>
+          <div class="chip multi" data-effect="fire" onclick="toggleEffect(this)">Chamas</div>
+        </div>
+
+        <div class="opt-label">Luz & Brilho</div>
+        <div class="chips">
+          <div class="chip multi" data-effect="glow" onclick="toggleEffect(this)">Glow Pulsante</div>
+          <div class="chip multi" data-effect="bokeh" onclick="toggleEffect(this)">Bokeh</div>
+          <div class="chip multi" data-effect="rays" onclick="toggleEffect(this)">Raios de Luz</div>
+          <div class="chip multi" data-effect="neon" onclick="toggleEffect(this)">Neon Flicker</div>
+          <div class="chip multi" data-effect="shimmer" onclick="toggleEffect(this)">Shimmer</div>
+        </div>
+
+        <div class="opt-label">Ondas & Movimento</div>
+        <div class="chips">
+          <div class="chip multi" data-effect="waves" onclick="toggleEffect(this)">Ondas Suaves</div>
+          <div class="chip multi" data-effect="ripple" onclick="toggleEffect(this)">Ripple</div>
+          <div class="chip multi" data-effect="pulse" onclick="toggleEffect(this)">Pulso Radial</div>
+          <div class="chip multi" data-effect="flow" onclick="toggleEffect(this)">Fluxo Líquido</div>
+          <div class="chip multi" data-effect="morph" onclick="toggleEffect(this)">Morphing</div>
+        </div>
+
+        <div class="opt-label">Geométrico</div>
+        <div class="chips">
+          <div class="chip multi" data-effect="grid" onclick="toggleEffect(this)">Grid Animado</div>
+          <div class="chip multi" data-effect="hexgrid" onclick="toggleEffect(this)">Hexagonos</div>
+          <div class="chip multi" data-effect="triangles" onclick="toggleEffect(this)">Triângulos</div>
+          <div class="chip multi" data-effect="matrix" onclick="toggleEffect(this)">Matrix</div>
+          <div class="chip multi" data-effect="circuit" onclick="toggleEffect(this)">Circuito</div>
+        </div>
+
+        <div class="opt-label">Intensidade do efeito</div>
+        <div class="slider-row">
+          <label>Quantidade</label>
+          <input type="range" min="10" max="200" value="60" oninput="cfg.effectCount=parseInt(this.value); document.getElementById('valCount').textContent=this.value; updatePreview()">
+          <div class="slider-val" id="valCount">60</div>
+        </div>
+        <div class="slider-row">
+          <label>Velocidade</label>
+          <input type="range" min="1" max="10" value="4" oninput="cfg.effectSpeed=parseInt(this.value); document.getElementById('valSpeed').textContent=this.value; updatePreview()">
+          <div class="slider-val" id="valSpeed">4</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 6: VARIÁVEL PRINCIPAL -->
+    <div class="section open" data-section="6">
+      <div class="section-header" onclick="toggleSection(this)">
+        <div class="section-num" id="num6">6</div>
+        <div class="section-title">📊 Variável / KPI</div>
+        <div class="section-arrow">▼</div>
+      </div>
+      <div class="section-body">
+        <div class="opt-label">Mostrar variável?</div>
+        <div class="chips" id="varChips">
+          <div class="chip selected" data-var="none" onclick="selectVar(this)">Sem variável</div>
+          <div class="chip" data-var="main" onclick="selectVar(this)">Valor Principal</div>
+          <div class="chip" data-var="kpi" onclick="selectVar(this)">KPI com Título</div>
+          <div class="chip" data-var="dual" onclick="selectVar(this)">Duplo (2 valores)</div>
+          <div class="chip" data-var="triple" onclick="selectVar(this)">Triple Dashboard</div>
+        </div>
+
+        <div id="varConfig" style="display:none; margin-top:12px">
+          <div class="opt-label">Posição no card</div>
+          <div style="display:flex; gap:16px; align-items:flex-start">
+            <div class="pos-grid" id="posGrid">
+              <div class="pos-cell" data-pos="top-left" onclick="selectPos(this)">↖</div>
+              <div class="pos-cell" data-pos="top-center" onclick="selectPos(this)">↑</div>
+              <div class="pos-cell" data-pos="top-right" onclick="selectPos(this)">↗</div>
+              <div class="pos-cell" data-pos="mid-left" onclick="selectPos(this)">←</div>
+              <div class="pos-cell center selected" data-pos="center" onclick="selectPos(this)">●</div>
+              <div class="pos-cell" data-pos="mid-right" onclick="selectPos(this)">→</div>
+              <div class="pos-cell" data-pos="bot-left" onclick="selectPos(this)">↙</div>
+              <div class="pos-cell" data-pos="bot-center" onclick="selectPos(this)">↓</div>
+              <div class="pos-cell" data-pos="bot-right" onclick="selectPos(this)">↘</div>
+            </div>
+            <div style="flex:1">
+              <div class="opt-label" style="margin-top:0">Título</div>
+              <input class="text-input" id="inpTitle" placeholder="ex: Vendas Totais" oninput="cfg.varTitle=this.value; updatePreview()">
+              <div class="opt-label">Valor de exemplo</div>
+              <input class="text-input" id="inpValue" placeholder="ex: R$ 1.2M" oninput="cfg.varValue=this.value; updatePreview()">
+              <div class="opt-label">Subtítulo / Comparativo</div>
+              <input class="text-input" id="inpSub" placeholder="ex: ▲ 12% vs mês ant." oninput="cfg.varSub=this.value; updatePreview()">
+            </div>
+          </div>
+
+          <div class="opt-label">Tamanho da fonte do valor</div>
+          <div class="chips">
+            <div class="chip" onclick="cfg.fontSize='24px'; updatePreview()">Pequeno</div>
+            <div class="chip selected" onclick="cfg.fontSize='36px'; updatePreview()">Médio</div>
+            <div class="chip" onclick="cfg.fontSize='48px'; updatePreview()">Grande</div>
+            <div class="chip" onclick="cfg.fontSize='64px'; updatePreview()">XL</div>
+            <div class="chip" onclick="cfg.fontSize='80px'; updatePreview()">XXL</div>
+          </div>
+
+          <div class="opt-label">Estilo do valor</div>
+          <div class="chips">
+            <div class="chip selected" onclick="cfg.valueStyle='plain'; updatePreview()">Simples</div>
+            <div class="chip" onclick="cfg.valueStyle='glow'; updatePreview()">Glow</div>
+            <div class="chip" onclick="cfg.valueStyle='outline'; updatePreview()">Outline</div>
+            <div class="chip" onclick="cfg.valueStyle='shadow'; updatePreview()">Sombra</div>
+            <div class="chip" onclick="cfg.valueStyle='gradient'; updatePreview()">Gradiente</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 7: BORDA E EFEITOS DO CARD -->
+    <div class="section open" data-section="7">
+      <div class="section-header" onclick="toggleSection(this)">
+        <div class="section-num" id="num7">7</div>
+        <div class="section-title">🔲 Borda & Sombra</div>
+        <div class="section-arrow">▼</div>
+      </div>
+      <div class="section-body">
+        <div class="opt-label">Estilo da borda</div>
+        <div class="chips">
+          <div class="chip selected" data-border="none" onclick="selectBorder(this)">Sem borda</div>
+          <div class="chip" data-border="solid" onclick="selectBorder(this)">Sólida</div>
+          <div class="chip" data-border="glow" onclick="selectBorder(this)">Neon Glow</div>
+          <div class="chip" data-border="dashed" onclick="selectBorder(this)">Tracejada</div>
+          <div class="chip" data-border="gradient" onclick="selectBorder(this)">Gradiente</div>
+          <div class="chip" data-border="double" onclick="selectBorder(this)">Dupla</div>
+        </div>
+
+        <div class="slider-row" style="margin-top:10px">
+          <label>Espessura</label>
+          <input type="range" min="1" max="8" value="2" oninput="cfg.borderWidth=this.value+'px'; document.getElementById('valBW').textContent=this.value+'px'; updatePreview()">
+          <div class="slider-val" id="valBW">2px</div>
+        </div>
+
+        <div class="slider-row">
+          <label>Borda arredondada</label>
+          <input type="range" min="0" max="50" value="12" oninput="cfg.borderRadius=this.value+'px'; document.getElementById('valBR').textContent=this.value+'px'; updatePreview()">
+          <div class="slider-val" id="valBR">12px</div>
+        </div>
+
+        <div class="opt-label">Sombra / Elevação</div>
+        <div class="chips">
+          <div class="chip selected" data-shadow="none" onclick="selectShadow(this)">Sem sombra</div>
+          <div class="chip" data-shadow="soft" onclick="selectShadow(this)">Suave</div>
+          <div class="chip" data-shadow="medium" onclick="selectShadow(this)">Média</div>
+          <div class="chip" data-shadow="strong" onclick="selectShadow(this)">Forte</div>
+          <div class="chip" data-shadow="neon" onclick="selectShadow(this)">Neon</div>
+          <div class="chip" data-shadow="inner" onclick="selectShadow(this)">Inner</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 8: TIPOGRAFIA -->
+    <div class="section" data-section="8">
+      <div class="section-header" onclick="toggleSection(this)">
+        <div class="section-num" id="num8">8</div>
+        <div class="section-title">🔤 Tipografia</div>
+        <div class="section-arrow">▼</div>
+      </div>
+      <div class="section-body">
+        <div class="opt-label">Fonte do valor principal</div>
+        <select class="sel-input" onchange="cfg.fontFamily=this.value; updatePreview()">
+          <option value="'Segoe UI', sans-serif">Segoe UI (Power BI padrão)</option>
+          <option value="'Arial', sans-serif">Arial</option>
+          <option value="'Georgia', serif">Georgia</option>
+          <option value="'Courier New', monospace">Courier New</option>
+          <option value="'Impact', sans-serif">Impact</option>
+          <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
+        </select>
+
+        <div class="opt-label">Cor do texto</div>
+        <div class="chips">
+          <div class="chip selected" onclick="cfg.textColor='#ffffff'; updatePreview()">Branco</div>
+          <div class="chip" onclick="cfg.textColor='#000000'; updatePreview()">Preto</div>
+          <div class="chip" onclick="cfg.textColor='#00d4ff'; updatePreview()">Ciano</div>
+          <div class="chip" onclick="cfg.textColor='#f59e0b'; updatePreview()">Dourado</div>
+          <div class="chip" onclick="cfg.textColor='#10b981'; updatePreview()">Verde</div>
+          <div class="chip" onclick="cfg.textColor='#ef4444'; updatePreview()">Vermelho</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="padding:16px 20px">
+      <button class="reset-btn" onclick="resetAll()">↺ Resetar tudo</button>
+    </div>
+
+  </div>
+
+  <!-- RIGHT: PREVIEW + DAX -->
+  <div class="preview-panel">
+    <div class="preview-area">
+      <div class="preview-grid-bg"></div>
+      <div class="preview-wrapper" id="previewWrapper">
+        <iframe id="preview-frame" width="400" height="300" sandbox="allow-scripts"></iframe>
+      </div>
+      <div class="preview-label" id="previewLabel">400 × 300 px · Responsivo</div>
+    </div>
+
+    <div class="dax-panel">
+      <div class="dax-header">
+        <div class="dax-title">⚡ DAX gerado</div>
+        <div class="dax-badges">
+          <div class="dax-badge pbi">Power BI</div>
+          <div class="dax-badge html">HTML Content</div>
+        </div>
+        <button class="copy-btn" id="copyBtn" onclick="copyDAX()">Copiar DAX</button>
+      </div>
+      <div class="dax-code" id="daxCode"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// ESTADO GLOBAL
+// ═══════════════════════════════════════
+const cfg = {
+  shape: 'square',
+  sizeMode: 'responsive',
+  width: 400,
+  height: 300,
+  primary: '#0ea5e9',
+  secondary: '#7c3aed',
+  accent: '#f59e0b',
+  opacity: 100,
+  fill: 'solid',
+  gradDir: 'to right',
+  effects: [],
+  effectCount: 60,
+  effectSpeed: 4,
+  varMode: 'none',
+  varPos: 'center',
+  varTitle: '',
+  varValue: '',
+  varSub: '',
+  fontSize: '36px',
+  valueStyle: 'plain',
+  borderStyle: 'none',
+  borderWidth: '2px',
+  borderRadius: '12px',
+  shadow: 'none',
+  fontFamily: "'Segoe UI', sans-serif",
+  textColor: '#ffffff',
+};
+
+// PALETAS
+const palettes = [
+  { name:'Azure',    c:['#0ea5e9','#7c3aed','#f59e0b'] },
+  { name:'Midnight', c:['#1e3a5f','#0f172a','#38bdf8'] },
+  { name:'Neon',     c:['#00ff88','#ff0080','#7700ff'] },
+  { name:'Sunset',   c:['#f97316','#ec4899','#fbbf24'] },
+  { name:'Forest',   c:['#059669','#065f46','#a7f3d0'] },
+  { name:'Ruby',     c:['#dc2626','#991b1b','#fca5a5'] },
+  { name:'Gold',     c:['#d97706','#92400e','#fde68a'] },
+  { name:'Cyber',    c:['#06b6d4','#0891b2','#67e8f9'] },
+  { name:'Rose',     c:['#f43f5e','#be185d','#fda4af'] },
+  { name:'Violet',   c:['#8b5cf6','#5b21b6','#ddd6fe'] },
+  { name:'Mono',     c:['#f8fafc','#94a3b8','#1e293b'] },
+  { name:'Lava',     c:['#ff4500','#ff8c00','#ffd700'] },
+];
+
+// BUILD PALETTES UI
+const pb = document.getElementById('paletteBtns');
+palettes.forEach((p,i) => {
+  const b = document.createElement('div');
+  b.className = 'palette-btn';
+  b.title = p.name;
+  b.innerHTML = p.c.map(c=>`<div class="palette-swatch" style="background:${c}"></div>`).join('');
+  b.onclick = () => {
+    document.querySelectorAll('.palette-btn').forEach(x=>x.classList.remove('selected'));
+    b.classList.add('selected');
+    cfg.primary = p.c[0]; cfg.secondary = p.c[1]; cfg.accent = p.c[2];
+    ['cp1','cp2','cp3'].forEach((id,j)=>document.getElementById(id).style.background=p.c[j]);
+    ['hexPrimary','hexSecondary','hexAccent'].forEach((id,j)=>document.getElementById(id).value=p.c[j]);
+    updatePreview();
+  };
+  pb.appendChild(b);
+});
+
+// ═══════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════
+function toggleSection(el) {
+  el.parentElement.classList.toggle('open');
+}
+
+function selectShape(el) {
+  document.querySelectorAll('.shape-chip').forEach(x=>x.classList.remove('selected'));
+  el.classList.add('selected');
+  cfg.shape = el.dataset.shape;
+  updatePreview();
+}
+
+function setSizeMode(m) {
+  cfg.sizeMode = m;
+  document.getElementById('tog-responsive').classList.toggle('active', m==='responsive');
+  document.getElementById('tog-fixed').classList.toggle('active', m==='fixed');
+  document.getElementById('sizePresetsWrap').style.display = m==='fixed' ? 'block':'none';
+  updatePreview();
+}
+
+function setPreset(w,h) {
+  cfg.width=w; cfg.height=h;
+  document.getElementById('inpW').value=w;
+  document.getElementById('inpH').value=h;
+  updatePreview();
+}
+
+function setColor(key,val) {
+  cfg[key] = val;
+  updatePreview();
+}
+
+function selectFill(el) {
+  document.querySelectorAll('#fillChips .chip').forEach(x=>x.classList.remove('selected'));
+  el.classList.add('selected');
+  cfg.fill = el.dataset.fill;
+  updatePreview();
+}
+
+function selectGradDir(el) {
+  document.querySelectorAll('#gradDirChips .chip').forEach(x=>x.classList.remove('selected'));
+  el.classList.add('selected');
+  cfg.gradDir = el.dataset.dir;
+  updatePreview();
+}
+
+function toggleEffect(el) {
+  el.classList.toggle('selected');
+  const fx = el.dataset.effect;
+  if(cfg.effects.includes(fx)) cfg.effects = cfg.effects.filter(e=>e!==fx);
+  else cfg.effects.push(fx);
+  updatePreview();
+}
+
+function selectVar(el) {
+  document.querySelectorAll('#varChips .chip').forEach(x=>x.classList.remove('selected'));
+  el.classList.add('selected');
+  cfg.varMode = el.dataset.var;
+  document.getElementById('varConfig').style.display = cfg.varMode==='none' ? 'none':'block';
+  updatePreview();
+}
+
+function selectPos(el) {
+  document.querySelectorAll('#posGrid .pos-cell').forEach(x=>x.classList.remove('selected'));
+  el.classList.add('selected');
+  cfg.varPos = el.dataset.pos;
+  updatePreview();
+}
+
+function selectBorder(el) {
+  document.querySelectorAll('[data-border]').forEach(x=>x.classList.remove('selected'));
+  el.classList.add('selected');
+  cfg.borderStyle = el.dataset.border;
+  updatePreview();
+}
+
+function selectShadow(el) {
+  document.querySelectorAll('[data-shadow]').forEach(x=>x.classList.remove('selected'));
+  el.classList.add('selected');
+  cfg.shadow = el.dataset.shadow;
+  updatePreview();
+}
+
+function resetAll() {
+  location.reload();
+}
+
+// ═══════════════════════════════════════
+// SHAPE → CSS
+// ═══════════════════════════════════════
+function getShapeCSS() {
+  const shapes = {
+    square:    { br:'0px', clip:'' },
+    rect:      { br:'0px', clip:'' },
+    rectv:     { br:'0px', clip:'' },
+    circle:    { br:'50%', clip:'' },
+    oval:      { br:'50%', clip:'' },
+    pill:      { br:'999px', clip:'' },
+    roundsq:   { br:'20px', clip:'' },
+    roundrect: { br:'20px', clip:'' },
+    hex:       { br:'0', clip:'polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%)' },
+    diamond:   { br:'4px', clip:'polygon(50% 0%,100% 50%,50% 100%,0% 50%)' },
+    star:      { br:'0', clip:'polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)' },
+    triangle:  { br:'0', clip:'polygon(50% 0%,100% 100%,0% 100%)' },
+  };
+  return shapes[cfg.shape] || shapes.square;
+}
+
+// ═══════════════════════════════════════
+// BACKGROUND CSS
+// ═══════════════════════════════════════
+function getBgStyle() {
+  const p = cfg.primary, s = cfg.secondary, a = cfg.accent;
+  switch(cfg.fill) {
+    case 'solid': return `background:${p};`;
+    case 'gradient-linear': return `background:linear-gradient(${cfg.gradDir},${p},${s});`;
+    case 'gradient-radial': return `background:radial-gradient(circle at center,${p},${s});`;
+    case 'gradient-angular': return `background:conic-gradient(${p},${s},${a},${p});`;
+    case 'gradient-mesh': return `background:radial-gradient(ellipse at 20% 30%,${p}88,transparent 50%),radial-gradient(ellipse at 80% 70%,${s}88,transparent 50%),radial-gradient(ellipse at 60% 20%,${a}66,transparent 45%);background-color:${cfg.fill==='dark'?'#0a0a0f':'#111'};`;
+    case 'noise': return `background:${p}; filter:url(#noise);`;
+    case 'glass': return `background:rgba(255,255,255,0.08);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.15);`;
+    case 'dark': return `background:linear-gradient(135deg,#0a0a0f,#111827,#0a0a0f);`;
+    case 'transparent': return `background:transparent;`;
+    default: return `background:${p};`;
+  }
+}
+
+// ═══════════════════════════════════════
+// SHADOW CSS
+// ═══════════════════════════════════════
+function getShadowCSS() {
+  const p = cfg.primary;
+  switch(cfg.shadow) {
+    case 'soft':   return `box-shadow:0 4px 20px rgba(0,0,0,0.3);`;
+    case 'medium': return `box-shadow:0 8px 40px rgba(0,0,0,0.5);`;
+    case 'strong': return `box-shadow:0 16px 64px rgba(0,0,0,0.8);`;
+    case 'neon':   return `box-shadow:0 0 20px ${p}88,0 0 60px ${p}44;`;
+    case 'inner':  return `box-shadow:inset 0 0 30px rgba(0,0,0,0.5);`;
+    default: return '';
+  }
+}
+
+// ═══════════════════════════════════════
+// BORDER CSS
+// ═══════════════════════════════════════
+function getBorderCSS() {
+  const p = cfg.primary, s = cfg.secondary;
+  switch(cfg.borderStyle) {
+    case 'solid':    return `border:${cfg.borderWidth} solid ${p};`;
+    case 'glow':     return `border:${cfg.borderWidth} solid ${p};box-shadow:0 0 15px ${p}99,inset 0 0 15px ${p}33;`;
+    case 'dashed':   return `border:${cfg.borderWidth} dashed ${p};`;
+    case 'gradient': return `border:${cfg.borderWidth} solid transparent;background-clip:padding-box;outline:${cfg.borderWidth} solid ${p};`;
+    case 'double':   return `border:${cfg.borderWidth} double ${p};`;
+    default: return '';
+  }
+}
+
+// ═══════════════════════════════════════
+// EFFECTS JS
+// ═══════════════════════════════════════
+function getEffectsJS() {
+  if(cfg.effects.length === 0) return '';
+
+  const N = cfg.effectCount;
+  const spd = cfg.effectSpeed;
+  const p = cfg.primary, s = cfg.secondary, a = cfg.accent;
+
+  let scripts = [];
+
+  if(cfg.effects.includes('particles') || cfg.effects.includes('stars') || cfg.effects.includes('fireflies')) {
+    const color = cfg.effects.includes('stars') ? '#ffffff' : p;
+    scripts.push(`
+(function(){
+  const c=document.createElement('canvas');
+  c.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';
+  document.body.appendChild(c);
+  const ctx=c.getContext('2d');
+  let pts=[];
+  function init(){
+    c.width=c.offsetWidth||400; c.height=c.offsetHeight||300;
+    pts=Array.from({length:${N}},()=>({
+      x:Math.random()*c.width, y:Math.random()*c.height,
+      r:Math.random()*${cfg.effects.includes('bubbles')?8:3}+1,
+      vx:(Math.random()-.5)*${spd/2}, vy:(Math.random()-.5)*${spd/2},
+      a:Math.random(), da:Math.random()*0.02
+    }));
+  }
+  init();
+  window.addEventListener('resize',init);
+  function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    pts.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy; p.a+=p.da;
+      if(p.x<0||p.x>c.width) p.vx*=-1;
+      if(p.y<0||p.y>c.height) p.vy*=-1;
+      ctx.save();
+      ctx.globalAlpha=0.5+0.5*Math.abs(Math.sin(p.a));
+      ctx.fillStyle='${color}';
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();`);
+  }
+
+  if(cfg.effects.includes('rain')) {
+    scripts.push(`
+(function(){
+  const c=document.createElement('canvas');
+  c.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';
+  document.body.appendChild(c);
+  const ctx=c.getContext('2d');
+  let drops=[];
+  function init(){
+    c.width=c.offsetWidth||400; c.height=c.offsetHeight||300;
+    drops=Array.from({length:${Math.floor(N*1.5)}},()=>({
+      x:Math.random()*c.width, y:Math.random()*c.height,
+      l:Math.random()*15+5, s:Math.random()*${spd}+2
+    }));
+  }
+  init();
+  function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    ctx.strokeStyle='${p}88'; ctx.lineWidth=1;
+    drops.forEach(d=>{
+      ctx.beginPath(); ctx.moveTo(d.x,d.y); ctx.lineTo(d.x-2,d.y+d.l); ctx.stroke();
+      d.y+=d.s; if(d.y>c.height){d.y=-20; d.x=Math.random()*c.width;}
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();`);
+  }
+
+  if(cfg.effects.includes('snow')) {
+    scripts.push(`
+(function(){
+  const c=document.createElement('canvas');
+  c.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';
+  document.body.appendChild(c);
+  const ctx=c.getContext('2d');
+  let flakes=[];
+  function init(){
+    c.width=c.offsetWidth||400; c.height=c.offsetHeight||300;
+    flakes=Array.from({length:${N}},()=>({
+      x:Math.random()*c.width, y:Math.random()*c.height,
+      r:Math.random()*4+1, s:Math.random()*${spd/2}+0.5,
+      drift:Math.random()*.5-.25, angle:0
+    }));
+  }
+  init();
+  function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    flakes.forEach(f=>{
+      f.angle+=0.01; f.x+=Math.sin(f.angle)*f.drift; f.y+=f.s;
+      if(f.y>c.height){f.y=-10; f.x=Math.random()*c.width;}
+      ctx.fillStyle='rgba(255,255,255,0.8)';
+      ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,Math.PI*2); ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();`);
+  }
+
+  if(cfg.effects.includes('waves')) {
+    scripts.push(`
+(function(){
+  const c=document.createElement('canvas');
+  c.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';
+  document.body.appendChild(c);
+  const ctx=c.getContext('2d');
+  let t=0;
+  function init(){ c.width=c.offsetWidth||400; c.height=c.offsetHeight||300; }
+  init();
+  function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    for(let i=0;i<3;i++){
+      ctx.beginPath();
+      ctx.moveTo(0,c.height/2);
+      for(let x=0;x<=c.width;x+=5){
+        const y=c.height/2+Math.sin(x*0.02+t+i*1.5)*30*(1-i*0.2);
+        ctx.lineTo(x,y);
+      }
+      ctx.strokeStyle=['${p}88','${s}66','${a}44'][i];
+      ctx.lineWidth=2+i;
+      ctx.stroke();
+    }
+    t+=0.03*${spd/4};
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();`);
+  }
+
+  if(cfg.effects.includes('glow') || cfg.effects.includes('pulse')) {
+    scripts.push(`
+(function(){
+  const c=document.createElement('canvas');
+  c.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';
+  document.body.appendChild(c);
+  const ctx=c.getContext('2d');
+  let t=0;
+  function init(){ c.width=c.offsetWidth||400; c.height=c.offsetHeight||300; }
+  init();
+  function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    const pulse=0.5+0.5*Math.sin(t);
+    const grd=ctx.createRadialGradient(c.width/2,c.height/2,0,c.width/2,c.height/2,c.width*0.6*pulse);
+    grd.addColorStop(0,'${p}66');
+    grd.addColorStop(0.5,'${s}33');
+    grd.addColorStop(1,'transparent');
+    ctx.fillStyle=grd;
+    ctx.fillRect(0,0,c.width,c.height);
+    t+=0.05*${spd/4};
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();`);
+  }
+
+  if(cfg.effects.includes('matrix')) {
+    scripts.push(`
+(function(){
+  const c=document.createElement('canvas');
+  c.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';
+  document.body.appendChild(c);
+  const ctx=c.getContext('2d');
+  const fs=14; let cols,drops;
+  function init(){
+    c.width=c.offsetWidth||400; c.height=c.offsetHeight||300;
+    cols=Math.floor(c.width/fs);
+    drops=Array(cols).fill(0).map(()=>Math.random()*c.height/fs);
+  }
+  init();
+  function draw(){
+    ctx.fillStyle='rgba(0,0,0,0.05)';
+    ctx.fillRect(0,0,c.width,c.height);
+    ctx.fillStyle='${p}';
+    ctx.font=fs+'px monospace';
+    drops.forEach((y,i)=>{
+      ctx.fillText(String.fromCharCode(0x30A0+Math.random()*96),i*fs,y*fs);
+      if(y*fs>c.height&&Math.random()>0.975) drops[i]=0;
+      drops[i]+=${spd/5};
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();`);
+  }
+
+  if(cfg.effects.includes('ripple')) {
+    scripts.push(`
+(function(){
+  const c=document.createElement('canvas');
+  c.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';
+  document.body.appendChild(c);
+  const ctx=c.getContext('2d');
+  let rings=[];
+  function init(){ c.width=c.offsetWidth||400; c.height=c.offsetHeight||300; }
+  init();
+  setInterval(()=>{
+    rings.push({x:Math.random()*c.width,y:Math.random()*c.height,r:0,a:0.8});
+  },1200/${spd});
+  function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    rings=rings.filter(r=>r.a>0.01);
+    rings.forEach(r=>{
+      ctx.strokeStyle='${p}';
+      ctx.globalAlpha=r.a;
+      ctx.lineWidth=2;
+      ctx.beginPath(); ctx.arc(r.x,r.y,r.r,0,Math.PI*2); ctx.stroke();
+      r.r+=3; r.a*=0.95;
+    });
+    ctx.globalAlpha=1;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();`);
+  }
+
+  if(cfg.effects.includes('neon') || cfg.effects.includes('shimmer')) {
+    scripts.push(`
+(function(){
+  const el=document.createElement('div');
+  el.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:1;animation:shimmerAnim 3s ease-in-out infinite';
+  document.head.insertAdjacentHTML('beforeend','<style>@keyframes shimmerAnim{0%,100%{opacity:0}50%{opacity:1}}</style>');
+  el.style.background='linear-gradient(135deg,transparent 0%,${p}22 50%,transparent 100%)';
+  document.body.appendChild(el);
+})();`);
+  }
+
+  if(cfg.effects.includes('aurora')) {
+    scripts.push(`
+(function(){
+  const d=document.createElement('div');
+  d.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden';
+  d.innerHTML='<div style="position:absolute;width:200%;height:200%;top:-50%;left:-50%;background:linear-gradient(45deg,${p}44,${s}44,${a}44,transparent);animation:auroraMove 8s ease-in-out infinite;border-radius:40%"></div>';
+  document.head.insertAdjacentHTML('beforeend','<style>@keyframes auroraMove{0%,100%{transform:rotate(0deg) scale(1)}50%{transform:rotate(10deg) scale(1.1)}}</style>');
+  document.body.appendChild(d);
+})();`);
+  }
+
+  if(cfg.effects.includes('grid') || cfg.effects.includes('hexgrid')) {
+    scripts.push(`
+(function(){
+  const c=document.createElement('canvas');
+  c.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';
+  document.body.appendChild(c);
+  const ctx=c.getContext('2d');
+  let t=0;
+  function init(){ c.width=c.offsetWidth||400; c.height=c.offsetHeight||300; }
+  init();
+  function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    const gs=30;
+    for(let x=0;x<c.width;x+=gs){
+      for(let y=0;y<c.height;y+=gs){
+        const dist=Math.sqrt((x-c.width/2)**2+(y-c.height/2)**2);
+        const a=0.15+0.1*Math.sin(dist*0.05-t);
+        ctx.strokeStyle='${p}';
+        ctx.globalAlpha=a;
+        ctx.strokeRect(x,y,gs,gs);
+      }
+    }
+    ctx.globalAlpha=1;
+    t+=0.03*${spd/4};
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();`);
+  }
+
+  if(cfg.effects.includes('confetti')) {
+    scripts.push(`
+(function(){
+  const c=document.createElement('canvas');
+  c.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';
+  document.body.appendChild(c);
+  const ctx=c.getContext('2d');
+  const colors=['${p}','${s}','${a}','#ff6b6b','#ffd93d','#6bcb77'];
+  let pieces=[];
+  function init(){
+    c.width=c.offsetWidth||400; c.height=c.offsetHeight||300;
+    pieces=Array.from({length:${N}},()=>({
+      x:Math.random()*c.width, y:Math.random()*c.height,
+      w:Math.random()*8+4, h:Math.random()*4+2,
+      color:colors[Math.floor(Math.random()*colors.length)],
+      rot:Math.random()*360, drot:Math.random()*5-2.5,
+      vy:Math.random()*${spd/2}+0.5, vx:Math.random()*.5-.25
+    }));
+  }
+  init();
+  function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    pieces.forEach(p=>{
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180);
+      ctx.fillStyle=p.color;
+      ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+      ctx.restore();
+      p.x+=p.vx; p.y+=p.vy; p.rot+=p.drot;
+      if(p.y>c.height){p.y=-10; p.x=Math.random()*c.width;}
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();`);
+  }
+
+  return scripts.join('\n');
+}
+
+// ═══════════════════════════════════════
+// VAR POSITION → CSS
+// ═══════════════════════════════════════
+function getPosStyle() {
+  const map = {
+    'top-left':    'top:16px;left:16px;text-align:left',
+    'top-center':  'top:16px;left:50%;transform:translateX(-50%);text-align:center',
+    'top-right':   'top:16px;right:16px;text-align:right',
+    'mid-left':    'top:50%;left:16px;transform:translateY(-50%);text-align:left',
+    'center':      'top:50%;left:50%;transform:translate(-50%,-50%);text-align:center',
+    'mid-right':   'top:50%;right:16px;transform:translateY(-50%);text-align:right',
+    'bot-left':    'bottom:16px;left:16px;text-align:left',
+    'bot-center':  'bottom:16px;left:50%;transform:translateX(-50%);text-align:center',
+    'bot-right':   'bottom:16px;right:16px;text-align:right',
+  };
+  return map[cfg.varPos] || map['center'];
+}
+
+// ═══════════════════════════════════════
+// VALUE STYLE
+// ═══════════════════════════════════════
+function getValueStyle() {
+  switch(cfg.valueStyle) {
+    case 'glow':    return `-webkit-text-stroke:0;text-shadow:0 0 20px ${cfg.primary},0 0 40px ${cfg.primary};`;
+    case 'outline': return `-webkit-text-stroke:2px ${cfg.primary};color:transparent;`;
+    case 'shadow':  return `text-shadow:3px 3px 0 rgba(0,0,0,0.5);`;
+    case 'gradient':return `background:linear-gradient(135deg,${cfg.primary},${cfg.accent});-webkit-background-clip:text;-webkit-text-fill-color:transparent;`;
+    default: return '';
+  }
+}
+
+// ═══════════════════════════════════════
+// GENERATE HTML
+// ═══════════════════════════════════════
+function generateHTML() {
+  const shape = getShapeCSS();
+  const bg = getBgStyle();
+  const shadow = getShadowCSS();
+  const border = getBorderCSS();
+  const fx = getEffectsJS();
+  const posStyle = getPosStyle();
+  const valStyle = getValueStyle();
+  const opacity = cfg.opacity/100;
+
+  let varHTML = '';
+  if(cfg.varMode !== 'none') {
+    const titleHTML = cfg.varTitle ? `<div style="font-size:13px;opacity:0.7;margin-bottom:4px;letter-spacing:1px;text-transform:uppercase">${cfg.varTitle}</div>` : '';
+    const subHTML = cfg.varSub ? `<div style="font-size:12px;opacity:0.65;margin-top:6px">${cfg.varSub}</div>` : '';
+    varHTML = `
+    <div style="position:absolute;${posStyle};z-index:10;color:${cfg.textColor};font-family:${cfg.fontFamily}">
+      ${titleHTML}
+      <div style="font-size:${cfg.fontSize};font-weight:700;line-height:1;${valStyle}">${cfg.varValue||'[Value]'}</div>
+      ${subHTML}
+    </div>`;
+  }
+
+  const w = cfg.sizeMode==='responsive' ? '100vw' : cfg.width+'px';
+  const h = cfg.sizeMode==='responsive' ? '100vh' : cfg.height+'px';
+
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:${w};height:${h};overflow:hidden;${bg}opacity:${opacity};border-radius:${shape.br||cfg.borderRadius};${shape.clip?'clip-path:'+shape.clip+';':''}${shadow}${border}position:relative}
+</style></head><body>
+${varHTML}
+<script>
+${fx}
+<\/script>
+</body></html>`;
+}
+
+// ═══════════════════════════════════════
+// UPDATE PREVIEW
+// ═══════════════════════════════════════
+function updatePreview() {
+  const html = generateHTML();
+  const frame = document.getElementById('preview-frame');
+  const wrapper = document.getElementById('previewWrapper');
+
+  let pw, ph;
+  if(cfg.sizeMode==='fixed') {
+    cfg.width = parseInt(document.getElementById('inpW').value)||400;
+    cfg.height = parseInt(document.getElementById('inpH').value)||300;
+    const maxW = 600, maxH = 400;
+    const scale = Math.min(maxW/cfg.width, maxH/cfg.height, 1);
+    pw = Math.round(cfg.width*scale);
+    ph = Math.round(cfg.height*scale);
+    wrapper.style.transform = `scale(${scale})`;
+    wrapper.style.transformOrigin = 'center center';
+    frame.width = cfg.width;
+    frame.height = cfg.height;
+    document.getElementById('previewLabel').textContent = `${cfg.width} × ${cfg.height} px · Fixo`;
+  } else {
+    pw = 500; ph = 320;
+    frame.width = pw;
+    frame.height = ph;
+    wrapper.style.transform = '';
+    document.getElementById('previewLabel').textContent = `Responsivo · 100% × 100%`;
+  }
+
+  const blob = new Blob([html], {type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  frame.src = url;
+
+  updateDAX(html);
+}
+
+// ═══════════════════════════════════════
+// DAX GENERATOR
+// ═══════════════════════════════════════
+function generateDAX(html) {
+  const escaped = html
+    .replace(/\\/g,'\\\\')
+    .replace(/"/g, '\\"')
+    .replace(/\n/g,' ')
+    .replace(/\s{2,}/g,' ');
+  return `Background FX = \n"${escaped}"`;
+}
+
+function updateDAX(html) {
+  const dax = generateDAX(html);
+  const codeEl = document.getElementById('daxCode');
+  // Syntax highlight
+  let display = dax
+    .replace(/^(Background FX =)/,'<span class="dax-kw">$1</span>')
+    .replace(/(<!DOCTYPE html>)/g,'<span class="dax-tag">$1</span>')
+    .replace(/(&lt;[a-zA-Z\/][^&]*&gt;)/g,'<span class="dax-tag">$1</span>');
+  codeEl.innerHTML = `<span class="dax-kw">Background FX</span> <span style="color:#e2e8f0">=</span>\n<span class="dax-str">"${dax.split('"')[1]?.substring(0,200)}..."</span>\n\n<span class="dax-comment">-- Código completo copiado ao clicar em "Copiar DAX"</span>`;
+  // store full dax
+  window._fullDAX = dax;
+}
+
+function copyDAX() {
+  navigator.clipboard.writeText(window._fullDAX||'').then(()=>{
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '✓ Copiado!';
+    btn.classList.add('copied');
+    setTimeout(()=>{ btn.textContent='Copiar DAX'; btn.classList.remove('copied'); },2000);
+  });
+}
+
+// ═══════════════════════════════════════
+// STEP DOTS
+// ═══════════════════════════════════════
+const dots = document.getElementById('stepDots');
+for(let i=1;i<=8;i++){
+  const d=document.createElement('div');
+  d.className='step-dot active';
+  d.id='dot'+i;
+  dots.appendChild(d);
+}
+
+// INIT
+updatePreview();
+</script>
+</body>
+</html>
